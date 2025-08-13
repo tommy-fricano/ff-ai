@@ -1,0 +1,47 @@
+spring:
+  datasource:
+    url: jdbc:h2:mem:testdb;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE
+    driver-class-name: org.h2.Driver
+    username: sa
+    password: 
+  
+  jpa:
+    hibernate:
+      ddl-auto: create
+    database-platform: org.hibernate.dialect.H2Dialect
+    
+  h2:
+    console:
+      enabled: true
+      path: /h2-console
+  
+  # Disable Redis for demo
+  data:
+    redis:
+      repositories:
+        enabled: false
+  
+  cache:
+    type: simple # Use simple cache instead of Redis
+
+# Disable Flyway migrations for H2 demo
+flyway:
+  enabled: false
+
+# Enable Spring Boot Actuator health endpoint
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+      cors:
+        allowed-origins: "http://localhost:3000"
+        allowed-methods: "*"
+        allowed-headers: "*"
+        allow-credentials: true
+  endpoint:
+    health:
+      show-details: when-authorized
+  health:
+    redis:
+      enabled: false  # Disable Redis health check since we're not using it in dev

@@ -1,0 +1,118 @@
+spring:
+  application:
+    name: fantasy-football-elo-api
+  
+  datasource:
+    url: jdbc:postgresql://localhost:5432/ffelo_db
+    username: ${DB_USERNAME:ffelo_user}
+    password: ${DB_PASSWORD:ffelo_password}
+    driver-class-name: org.postgresql.Driver
+  
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    show-sql: false
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+        format_sql: true
+  
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      timeout: 2000ms
+      lettuce:
+        pool:
+          max-active: 8
+          max-idle: 8
+          min-idle: 0
+  
+  jackson:
+    serialization:
+      write-dates-as-timestamps: false
+    deserialization:
+      fail-on-unknown-properties: false
+
+server:
+  port: 8080
+  servlet:
+    context-path: /api
+
+logging:
+  level:
+    com.ffelo.api: DEBUG
+    org.springframework.data.redis: DEBUG
+  pattern:
+    console: "%clr(%d{yyyy-MM-dd HH:mm:ss.SSS}){faint} %clr(%5p) %clr([%15.15t]){faint} %clr(%-40.40logger{39}){cyan} %clr(:){faint} %m%n%wEx"
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+  endpoint:
+    health:
+      show-details: when_authorized
+
+# Custom application properties
+app:
+  elo:
+    default-rating: 1500.0
+    k-factor-base: 20.0
+    position-defaults:
+      QB: 1400.0
+      RB: 1450.0
+      WR: 1500.0
+      TE: 1350.0
+      K: 1300.0
+      DST: 1400.0
+  
+  data:
+    update:
+      live-games-interval: 900000 # 15 minutes
+      daily-update-cron: "0 0 6 * * *" # 6 AM daily
+    
+  external:
+    espn:
+      base-url: "https://sports.core.api.espn.com/v2/sports/football/leagues/nfl"
+      timeout: 5000
+      rate-limit: 100 # requests per minute
+    
+  cache:
+    ttl:
+      player-data: 300 # 5 minutes
+      elo-calculations: 3600 # 1 hour
+      historical-data: 86400 # 24 hours
+      projections: 7200 # 2 hours
+
+---
+spring:
+  config:
+    activate:
+      on-profile: dev
+
+  datasource:
+    url: jdbc:postgresql://localhost:5432/ffelo_dev_db
+
+logging:
+  level:
+    com.ffelo.api: DEBUG
+    org.hibernate.SQL: DEBUG
+
+---
+spring:
+  config:
+    activate:
+      on-profile: test
+
+  datasource:
+    url: jdbc:h2:mem:testdb
+    driver-class-name: org.h2.Driver
+    username: sa
+    password: 
+
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+    database-platform: org.hibernate.dialect.H2Dialect
